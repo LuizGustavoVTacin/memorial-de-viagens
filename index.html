@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorial de Viagens</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/estilo.css">
+<script src="js/modo.js"></script>
+</head>
+<body>
+
+<!-- Tela de entrada: o conteúdo é montado por js/entrada.js -->
+<div id="entrada" class="entrada">
+  <div id="entrada-cartao" class="cartao estreito entrada-cartao"></div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="topo">
+    <div class="marca"><h1>Memorial de Viagens</h1><span class="selo" title="Dados só neste navegador; exemplos fictícios">demonstração</span></div>
+    <nav id="regioes" aria-label="Regiões do mapa"></nav>
+    <div class="aparencia">
+      <span class="rotulo-amostras">Cor dos países</span>
+      <div id="amostras" class="amostras" role="group" aria-label="Cor dos países visitados"></div>
+      <button id="btn-modo" class="botao" type="button"></button>
+      <button id="btn-config" class="botao" type="button">⚙️ Configurações</button>
+      <button id="btn-bloquear" class="botao" type="button">🔒 Bloquear</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="painel">
+
+      <section id="vista-lista">
+        <div id="lembrete" class="lembrete" hidden>
+          <p id="lembrete-texto"></p>
+          <button id="lembrete-adiar" class="botao" type="button">Lembrar daqui a 30 dias</button>
+        </div>
+        <div id="lembrete-backup" class="lembrete" hidden>
+          <p id="lembrete-backup-texto"></p>
+          <div class="linha-acoes">
+            <button id="lembrete-backup-fazer" class="botao" type="button">Fazer backup agora</button>
+            <button id="lembrete-backup-adiar" class="botao discreto" type="button">Lembrar em 7 dias</button>
+          </div>
+        </div>
+        <div class="numeros">
+          <div><strong id="n-paises">0</strong><span>países</span></div>
+          <div><strong id="n-lugares">0</strong><span>lugares</span></div>
+          <div><strong id="n-fotos">0</strong><span>fotos</span></div>
+        </div>
+
+        <button id="btn-nova" class="botao primario" type="button">+ Nova viagem</button>
+
+        <div class="abas" role="tablist">
+          <button type="button" role="tab" data-aba="lugares" aria-selected="true">Lugares</button>
+          <button type="button" role="tab" data-aba="viagens" aria-selected="false">Viagens</button>
+          <button type="button" role="tab" data-aba="estatisticas" aria-selected="false">Números</button>
+        </div>
+
+        <div id="aba-lugares">
+          <h2>Países visitados</h2>
+          <div id="chips"></div>
+
+          <div class="titulo-com-acao">
+            <h2>Lugares</h2>
+            <button id="btn-tipos" class="botao discreto" type="button">Tipos de lugar…</button>
+          </div>
+          <div id="filtro-tipos" role="group" aria-label="Filtrar por tipo de lugar"></div>
+          <ul id="lista" class="lista-lugares"></ul>
+
+          <h2 id="titulo-desejos" hidden>Lista de desejos</h2>
+          <ul id="lista-desejos" class="lista-lugares"></ul>
+        </div>
+
+        <div id="aba-viagens" hidden>
+          <ul id="painel-viagens" class="lista-lugares"></ul>
+        </div>
+
+        <div id="aba-estatisticas" hidden></div>
+
+        <div class="rodape">
+          <span></span>
+          <button id="btn-limpar" class="botao discreto" type="button">Recomeçar do zero</button>
+        </div>
+      </section>
+
+      <section id="vista-mover" hidden>
+        <h2 class="titulo-form">Mover alfinete</h2>
+        <div class="passo"><span id="mover-texto"></span></div>
+        <div class="acoes">
+          <button id="mover-concluir" class="botao primario" type="button">Concluir</button>
+          <button id="mover-cancelar" class="botao" type="button">Cancelar</button>
+        </div>
+      </section>
+
+      <form id="vista-form" hidden novalidate>
+        <h2 id="form-titulo" class="titulo-form">Nova viagem</h2>
+
+        <div id="campos-lugar">
+          <div class="passo" id="passo-posicao">
+            <strong>1. Clique no mapa</strong>
+            <span id="posicao-texto">para posicionar o alfinete.</span>
+          </div>
+          <label>Nome do lugar
+            <input id="f-nome" type="text" placeholder="Ex.: Lisboa, Torre Eiffel…" autocomplete="off">
+          </label>
+          <label>Tipo
+            <select id="f-tipo"></select>
+          </label>
+          <label>País
+            <select id="f-pais"></select>
+          </label>
+          <label>Coordenadas (opcional, em vez de clicar no mapa)
+            <input id="f-coord" type="text" placeholder="Ex.: -23.4336, -45.0838" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="marcar">
+            <input id="f-desejo" type="checkbox">
+            <span>Ainda não fui: guardar na lista de desejos</span>
+          </label>
+        </div>
+
+        <div id="campos-visita">
+        <label>Título da visita (opcional)
+          <input id="f-titulo" type="text" maxlength="80" placeholder="Ex.: Passagem pelo aeroporto" autocomplete="off">
+        </label>
+        <div class="duas">
+          <label>Chegada
+            <input id="f-chegada" type="date">
+          </label>
+          <label>Partida
+            <input id="f-partida" type="date">
+          </label>
+        </div>
+
+        <label>Faz parte da viagem (opcional)
+          <input id="f-viagem" type="text" list="lista-viagens" placeholder="Ex.: Europa 2023" autocomplete="off">
+          <datalist id="lista-viagens"></datalist>
+        </label>
+
+        <label>Anotação (opcional)
+          <textarea id="f-nota" rows="2" placeholder="Uma lembrança dessa visita"></textarea>
+        </label>
+
+        <label>Fotos
+          <input id="f-fotos" type="file" accept="image/*,.heic,.heif" multiple>
+        </label>
+        <div id="f-previa" class="previa"></div>
+        <p id="f-sugestao" class="sugestao" hidden></p>
+        </div>
+
+        <p id="f-erro" class="erro" role="alert" hidden></p>
+
+        <div class="acoes">
+          <button id="f-salvar" class="botao primario" type="submit">Salvar</button>
+          <button id="f-cancelar" class="botao" type="button">Cancelar</button>
+        </div>
+      </form>
+
+    </aside>
+
+    <div class="area-mapa">
+      <div id="mapa"></div>
+      <div id="busca" class="busca">
+        <input id="busca-texto" type="search" placeholder="Buscar cidade ou lugar seu…" aria-label="Buscar cidade ou um dos seus lugares" autocomplete="off" spellcheck="false">
+        <ul id="busca-resultados" hidden></ul>
+      </div>
+      <button id="btn-ruas" class="botao" type="button" aria-pressed="false" title="As ruas vêm do OpenStreetMap pela internet; o resto do mapa funciona sem ela">🛣️ Mostrar ruas</button>
+      <button id="btn-imagem" class="botao" type="button" title="Salva uma imagem do mapa como está na tela (países, alfinetes e nomes; sem as ruas)">📷 Salvar imagem</button>
+      <div id="linha-tempo" hidden>
+        <button id="tempo-tocar" class="botao" type="button" title="Percorrer os anos" aria-label="Percorrer os anos">▶</button>
+        <input id="tempo-ano" type="range" step="1" aria-label="Ano">
+        <strong id="tempo-rotulo"></strong>
+        <select id="tempo-modo" aria-label="Como filtrar pelo ano">
+          <option value="ate">acumulado</option>
+          <option value="so">só o ano</option>
+        </select>
+        <button id="tempo-tudo" class="botao" type="button" hidden>Mostrar tudo</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="aviso" class="aviso" role="alert" hidden></div>
+
+<div id="album" class="sobreposicao" hidden>
+  <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="album-titulo">
+    <header>
+      <div>
+        <h2 id="album-titulo"></h2>
+        <p id="album-meta"></p>
+      </div>
+      <button id="album-apresentar" class="botao" type="button">▶ Apresentação</button>
+      <button id="album-selecionar" class="botao" type="button">Selecionar fotos</button>
+      <button id="album-editar" class="botao" type="button">Editar lugar</button>
+      <button id="album-fechar" class="fechar" type="button" aria-label="Fechar álbum">×</button>
+    </header>
+    <form id="lugar-form" class="edicao borda" hidden novalidate>
+      <div class="tres">
+        <label>Nome do lugar <input id="l-nome" type="text" autocomplete="off"></label>
+        <label>Tipo <select id="l-tipo"></select></label>
+        <label>País <select id="l-pais"></select></label>
+      </div>
+      <p id="l-erro" class="erro" role="alert" hidden></p>
+      <div class="acoes-edicao">
+        <button class="botao primario" type="submit">Salvar</button>
+        <button id="l-mover" class="botao" type="button">📍 Mover alfinete no mapa</button>
+        <button id="l-cancelar" class="botao" type="button">Cancelar</button>
+      </div>
+    </form>
+    <div id="album-selecao" class="album-selecao" hidden>
+      <strong id="selecao-conta"></strong>
+      <button id="selecao-todas" class="botao" type="button">Selecionar todas</button>
+      <select id="selecao-mover" aria-label="Mover as fotos selecionadas para outra visita"></select>
+    </div>
+    <div id="album-visitas"></div>
+    <footer>
+      <button id="album-nova-visita" class="botao" type="button">+ Registrar nova visita</button>
+      <span id="album-status"></span>
+      <button id="album-excluir" class="botao perigo" type="button">Excluir lugar</button>
+    </footer>
+  </div>
+</div>
+
+<div id="visor" class="sobreposicao escura" hidden>
+  <button id="visor-fechar" class="fechar clara" type="button" aria-label="Fechar foto">×</button>
+  <button id="visor-ant" class="seta" type="button" aria-label="Foto anterior">‹</button>
+  <img id="visor-img" alt="">
+  <button id="visor-prox" class="seta" type="button" aria-label="Próxima foto">›</button>
+  <div id="visor-barra">
+    <input id="visor-legenda" type="text" maxlength="200" placeholder="Escreva uma legenda…" aria-label="Legenda da foto" autocomplete="off">
+    <button id="visor-capa" class="botao" type="button"></button>
+    <select id="visor-mover" aria-label="Mover foto para outra visita"></select>
+    <span id="visor-conta"></span>
+  </div>
+</div>
+
+<div id="apresentacao" class="sobreposicao escura" hidden>
+  <button id="ap-fechar" class="fechar clara" type="button" aria-label="Fechar apresentação">×</button>
+  <button id="ap-ant" class="seta" type="button" aria-label="Foto anterior">‹</button>
+  <img id="ap-img" alt="">
+  <button id="ap-prox" class="seta" type="button" aria-label="Próxima foto">›</button>
+  <div id="ap-barra">
+    <button id="ap-tocar" class="botao" type="button"></button>
+    <strong id="ap-texto"></strong>
+    <span id="ap-conta"></span>
+  </div>
+</div>
+
+<div id="tipos" class="sobreposicao" hidden>
+  <div class="cartao medio" role="dialog" aria-modal="true" aria-labelledby="tipos-titulo">
+    <header>
+      <div>
+        <h2 id="tipos-titulo">Tipos de lugar</h2>
+        <p class="sub">Mude nome, ícone e cor, ou crie os seus. As mudanças valem na hora.</p>
+      </div>
+      <button id="tipos-fechar" class="fechar" type="button" aria-label="Fechar">×</button>
+    </header>
+    <div id="tipos-lista" class="corpo"></div>
+    <footer>
+      <form id="tipos-novo" class="novo-tipo" novalidate>
+        <input id="tipo-nome" type="text" maxlength="30" placeholder="Nome do novo tipo (ex.: Praia)" aria-label="Nome do novo tipo" autocomplete="off">
+        <button class="botao" type="submit">+ Criar tipo</button>
+      </form>
+    </footer>
+  </div>
+</div>
+
+<div id="config" class="sobreposicao" hidden>
+  <div class="cartao medio" role="dialog" aria-modal="true" aria-labelledby="config-titulo">
+    <header>
+      <h2 id="config-titulo">Configurações</h2>
+      <button id="config-fechar" class="botao" type="button">Fechar</button>
+    </header>
+    <div id="config-corpo" class="corpo config-corpo"></div>
+  </div>
+</div>
+
+<div id="revisao" class="sobreposicao" hidden>
+  <div class="cartao medio" role="dialog" aria-modal="true" aria-labelledby="revisao-titulo">
+    <header><h2 id="revisao-titulo">O mapa foi atualizado</h2></header>
+    <div class="corpo">
+      <p>Com as fronteiras novas, estes lugares caem em outro país. Marque os que devem mudar:</p>
+      <div id="revisao-lista" class="revisao-lista"></div>
+    </div>
+    <footer>
+      <button id="revisao-manter" class="botao" type="button">Manter como está</button>
+      <span></span>
+      <button id="revisao-aplicar" class="botao primario" type="button">Atualizar os marcados</button>
+    </footer>
+  </div>
+</div>
+
+<div id="reiniciar" class="sobreposicao" hidden>
+  <form class="cartao estreito" role="dialog" aria-modal="true" aria-labelledby="reiniciar-titulo">
+    <header><h2 id="reiniciar-titulo">Recomeçar do zero</h2></header>
+    <div class="corpo">
+      <p id="reiniciar-resumo"></p>
+      <p>Isso não pode ser desfeito. Os arquivos originais das suas fotos, guardados fora do app, não são afetados.</p>
+      <label>Para confirmar, digite <strong>APAGAR</strong>
+        <input id="reiniciar-texto" type="text" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="reiniciar-erro" class="erro" role="alert" hidden></p>
+    </div>
+    <footer>
+      <button id="reiniciar-cancelar" class="botao" type="button">Cancelar</button>
+      <span></span>
+      <button id="reiniciar-confirmar" class="botao confirmar" type="submit" disabled>Apagar tudo</button>
+    </footer>
+  </form>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="dados/paises.js"></script>
+<script src="dados/versao.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
