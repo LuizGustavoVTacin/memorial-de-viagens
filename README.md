@@ -9,6 +9,8 @@ estatísticas, busca de cidades sem internet e apresentação de fotos.
 Esta pasta é uma **demonstração** para mostrar a ideia. Ela já vem com viagens de exemplo **fictícias**,
 e as "fotos" são ilustrações desenhadas pelo próprio app (não há nenhuma foto real no repositório).
 
+Mais sobre o projeto em [ABOUT.md](ABOUT.md).
+
 ## Como é
 
 As telas abaixo são da própria demonstração, com as viagens de exemplo.
@@ -63,6 +65,11 @@ A versão completa roda no computador, com um pequeno servidor local em Python, 
 Ela tem, além do que está aqui: recuperação do acesso pela conta do Windows, espera de 24 h para apagar
 tudo pela tela de entrada, ruas baixadas para uso sem internet e um atualizador semestral das bases de
 países e cidades.
+
+## Licença
+
+O código desta demonstração está sob a [licença MIT](LICENSE). As bibliotecas e os dados de terceiros
+listados abaixo mantêm as suas próprias licenças.
 
 ## Créditos e licenças
 
