@@ -7,6 +7,30 @@ estatísticas, busca de cidades sem internet e apresentação de fotos.
 Esta pasta é uma **demonstração** para mostrar a ideia. Ela já vem com viagens de exemplo **fictícias**,
 e as "fotos" são ilustrações desenhadas pelo próprio app (não há nenhuma foto real no repositório).
 
+## Como é
+
+As telas abaixo são da própria demonstração, com as viagens de exemplo.
+
+**O mapa:** países visitados pintados, alfinetes agrupados e a lista de lugares.
+
+![Mapa do mundo com os países visitados pintados e os alfinetes dos lugares](imagens/mapa-mundo.jpg)
+
+**O álbum de um lugar:** cada visita com as suas datas, anotação e fotos.
+
+![Álbum de Kyoto com as datas da visita e duas fotos](imagens/album.jpg)
+
+**A rota de uma viagem:** os lugares ligados na ordem das datas, sobre as ruas do OpenStreetMap.
+
+![Rota da viagem à Patagônia, com os quatro lugares numerados](imagens/rota-da-viagem.jpg)
+
+**Os números:** países, continentes, dias viajando e um resumo por ano.
+
+![Aba Números com as estatísticas das viagens e o mapa da Europa](imagens/numeros.jpg)
+
+**Modo claro:**
+
+![Mapa da América do Sul no modo claro](imagens/modo-claro.jpg)
+
 ## Como abrir
 
 **Pelo GitHub Pages:** em *Settings → Pages*, escolha publicar a partir da branch `main` (pasta raiz) e
