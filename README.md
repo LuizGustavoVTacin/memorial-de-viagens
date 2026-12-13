@@ -1,3 +1,5 @@
+<img src="imagens/icone.png" alt="Ícone do Memorial de Viagens" width="96" align="right">
+
 # Memorial de Viagens — demonstração
 
 Um mapa pessoal das suas viagens: os países visitados ficam pintados, cada lugar ganha um alfinete
